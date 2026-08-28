@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deutsch Lernen · 德语学习</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Ma+Shan+Zheng&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#faf4e8; --bg-2:#f2ead8; --card:#fffdf4; --border:#e6d8bf; --border-soft:#efe5d1;
+    --text:#4a3b30; --text-2:#7d6a55; --text-3:#ab967c;
+    --blue:#c96f5a; --green:#8aa878; --orange:#d99a4e; --red:#c05b4d; --gold:#c9a24a;
+    --tape:#ead9bd;
+    --hand:'Caveat','Ma Shan Zheng','Comic Sans MS',cursive;
+    --mono:ui-monospace,Menlo,monospace;
+    --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --shadow:0 1px 2px rgba(130,100,70,.07),0 8px 20px rgba(130,100,70,.13);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:radial-gradient(circle at 15% 25%, rgba(210,180,140,.05) 0, transparent 45%),radial-gradient(circle at 85% 75%, rgba(210,180,140,.06) 0, transparent 45%),var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+
+  header.top{background:var(--bg);color:var(--text);padding:28px 0 80px;border-bottom:2px dashed var(--border);}
+  .wrap{max-width:680px;margin:0 auto;padding:0 20px;position:relative;}
+  .top .brand{display:flex;align-items:center;gap:12px;}
+  .top .flag{display:flex;border-radius:3px;overflow:hidden;height:15px;width:22px;flex-shrink:0;box-shadow:0 2px 4px rgba(0,0,0,.25);transform:rotate(-3deg);}
+  .top .flag span{flex:1;}
+  .flag .bl{background:#26221e;} .flag .rd{background:#dd0000;} .flag .gd{background:#ffce00;}
+  .top h1{font-family:var(--hand);font-size:36px;font-weight:700;letter-spacing:0;line-height:1.15;color:var(--text);}
+  .top .sub{color:var(--text-3);font-size:13px;margin-top:0;}
+  .top .stats{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+  .top .stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 14px;box-shadow:var(--shadow);}
+  .top .stat .n{font-weight:700;font-size:18px;color:var(--text);}
+  .top .stat .l{font-size:11px;color:var(--text-3);}
+
+  /* tabs */
+  .tabs{display:flex;gap:8px;margin-top:-44px;position:relative;z-index:2;}
+  .tab{flex:1;background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;transition:all .15s;box-shadow:var(--shadow);}
+  .tab:nth-child(1){transform:rotate(-1.2deg);}
+  .tab:nth-child(2){transform:rotate(1deg);}
+  .tab:nth-child(3){transform:rotate(-1.5deg);}
+  .tab .ic{font-size:20px;}
+  .tab .lb{font-size:12.5px;font-weight:600;color:var(--text-2);margin-top:2px;}
+  .tab.active{border-color:var(--blue);}
+  .tab.active .lb{color:var(--blue);}
+  .tab:hover{transform:translateY(-2px) rotate(0);}
+
+  /* sub-filter */
+  .subfilter{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap;}
+  .chip{cursor:pointer;border:1.5px solid var(--border);background:var(--card);color:var(--text-2);border-radius:8px;padding:4px 12px;font-size:12.5px;font-weight:500;transition:all .15s;user-select:none;box-shadow:0 1px 2px rgba(130,100,70,.06);}
+  .chip.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;transform:rotate(-1deg);}
+  .chip.expand-btn{color:var(--blue);border-style:dashed;background:transparent;font-family:var(--hand);font-size:15px;padding:2px 12px;}
+
+  /* card */
+  .stage{margin:10px 0 6px;}
+  .progress-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .progress-row .lbl{font-size:12.5px;color:var(--text-3);font-weight:600;}
+  .dots{display:flex;gap:6px;flex:1;}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all .2s;}
+  .dot.done{background:var(--green);}
+  .dot.cur{background:var(--blue);transform:scale(1.4);}
+
+  .card-wrap{perspective:1200px;cursor:pointer;}
+  .card{position:relative;width:100%;height:340px;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.7,.3,1);}
+  .card.flipped{transform:rotateY(180deg);}
+  .card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);display:flex;flex-direction:column;padding:22px;}
+  .card-face::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%) rotate(-3deg);width:60px;height:15px;background:var(--tape);opacity:.55;border-radius:0 0 3px 3px;z-index:2;}
+  .card-back{transform:rotateY(180deg);overflow-y:auto;}
+
+  .face-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;}
+  .badge{font-family:var(--hand);font-size:14px;font-weight:600;letter-spacing:0;border-radius:4px;padding:1px 10px;color:var(--text);box-shadow:0 1px 2px rgba(130,100,70,.15);}
+  .b-A1{background:#dce8d0;} .b-A2{background:#d3e3e8;} .b-B1{background:#f3e0c0;} .b-B2{background:#f0d3cd;}
+  .b-verb{background:#f3d8cd;} .b-noun{background:#dce8d0;} .b-adj{background:#f3e0c0;}
+  .pos{font-family:var(--hand);font-size:15px;color:var(--text-3);font-weight:600;}
+  .word{font-family:var(--hand);font-size:46px;font-weight:700;letter-spacing:0;margin:auto 0;text-align:center;color:var(--text);}
+  .word small{font-family:var(--hand);font-size:20px;font-weight:500;color:var(--text-2);display:block;margin-top:4px;}
+  .ipa{font-family:var(--mono);color:var(--text-3);text-align:center;font-size:14px;}
+  .hint{font-family:var(--hand);font-size:14px;color:var(--text-3);text-align:center;margin-top:8px;}
+
+  .card-back .t{font-family:var(--hand);font-size:24px;font-weight:700;margin-bottom:10px;color:var(--text);}
+  .card-back .m-en{color:var(--text-2);font-size:14px;margin-bottom:12px;}
+  .kv{font-size:13.5px;margin-bottom:8px;color:var(--text-2);}
+  .kv b{color:var(--text);font-weight:700;}
+  .kv .en{color:var(--text-3);font-size:12px;margin-left:4px;}
+  .conj{margin-top:8px;background:var(--bg-2);border-radius:10px;padding:10px 14px;font-size:13px;}
+  .conj-head{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;font-size:11px;color:var(--text-3);font-weight:700;margin-bottom:2px;}
+  .conj .row{display:grid;grid-template-columns:70px 1fr;gap:8px;padding:2px 0;border-bottom:1px dashed var(--border);}
+  .conj .row.two{grid-template-columns:70px 1fr 1fr;}
+  .conj .row:last-child{border-bottom:none;}
+  .conj .p{color:var(--text-3);font-family:var(--mono);font-size:12px;}
+  .conj .w{font-weight:600;}
+  .conj .w2{font-weight:600;color:var(--blue);}
+  .example{margin-top:10px;background:#fbf1da;border-left:3px solid var(--gold);border-radius:6px;padding:8px 12px;font-size:13.5px;color:var(--text);}
+  .example .zh{color:var(--text-3);font-size:12.5px;}
+
+  .search-row{margin:12px 0 2px;}
+  .search-row input{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;font-size:14px;font-family:var(--sans);background:#fff;color:var(--text);transition:border-color .15s;}
+  .search-row input:focus{outline:none;border-color:var(--blue);}
+  .search-row input::placeholder{color:var(--text-3);}
+
+  .nav-row{display:flex;gap:10px;margin-top:16px;}
+  .btn{flex:1;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--text-2);border-radius:12px;padding:11px;font-size:14px;font-weight:600;transition:all .15s;font-family:var(--sans);}
+  .btn:hover{border-color:var(--blue);color:var(--blue);}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;}
+  .btn.primary:hover{opacity:.92;}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+  .btn.grp{flex:0 0 auto;padding:11px 15px;font-size:16px;}
+
+  /* 打卡 */
+  .checkin{margin-top:22px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);}
+  .checkin .t{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;}
+  .checkin .goal{font-size:12.5px;color:var(--text-3);margin-top:4px;}
+  .checkin .set-row{display:flex;align-items:center;gap:8px;margin-top:12px;}
+  .checkin input[type=number]{width:60px;border:1.5px solid var(--border);border-radius:8px;padding:6px 10px;font-size:14px;font-family:var(--mono);text-align:center;}
+  .checkin .big-btn{width:100%;margin-top:12px;}
+
+  footer{padding:30px 0 50px;text-align:center;color:var(--text-3);font-size:12px;}
+  footer .mono{font-family:var(--mono);}
+
+  .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:#4a3b30;color:#faf4e8;padding:10px 20px;border-radius:999px;font-size:14px;opacity:0;transition:all .3s;z-index:99;pointer-events:none;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+<script src="data.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="flag"><span class="bl"></span><span class="rd"></span><span class="gd"></span></div>
+      <h1>Deutsch Lernen</h1>
+    </div>
+    <div class="sub">A1–B2 词汇 · 卡片学习 + 打卡</div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="statToday">0</div><div class="l">今日组数</div></div>
+      <div class="stat"><div class="n" id="statGoal">—</div><div class="l">目标组数</div></div>
+      <div class="stat"><div class="n" id="statTotal">0</div><div class="l">累计打卡</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tabs">
+    <div class="tab active" data-type="verb"><div class="ic">🔵</div><div class="lb">动词</div></div>
+    <div class="tab" data-type="noun"><div class="ic">🟢</div><div class="lb">名词</div></div>
+    <div class="tab" data-type="adj"><div class="ic">🟠</div><div class="lb">形容词/副词</div></div>
+  </div>
+
+  <div class="subfilter" id="lessonfilter"></div>
+  <div class="subfilter" id="subfilter"></div>
+
+  <div class="search-row">
+    <input type="text" id="searchInput" placeholder="🔍 搜索单词（德语 / 中文 / 英文），回车跳转" onkeydown="if(event.key==='Enter')searchJump()">
+  </div>
+
+  <div class="stage">
+    <div class="progress-row">
+      <span class="lbl" id="grpLbl">第 1 组</span>
+      <div class="dots" id="dots"></div>
+      <span class="lbl" id="posLbl">0/4</span>
+    </div>
+
+    <div class="card-wrap" id="cardWrap" onclick="flip()">
+      <div class="card" id="card">
+        <div class="card-face card-front" id="front"></div>
+        <div class="card-face card-back" id="back"></div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn grp" id="prevGrpBtn" onclick="prevGroup()" title="上一组">⏮</button>
+      <button class="btn" id="prevBtn" onclick="prev()">‹ 上一张</button>
+      <button class="btn primary" id="nextBtn" onclick="next()">认识 / 下一张 ›</button>
+      <button class="btn grp" id="nextGrpBtn" onclick="nextGroup()" title="下一组">⏭</button>
+    </div>
+  </div>
+
+  <div class="checkin">
+    <div class="t">✅ 打卡</div>
+    <div class="goal" id="goalLbl">今日目标：每组 4 词</div>
+    <div class="set-row">
+      <span style="font-size:13px;color:var(--text-2);">每日目标组数：</span>
+      <input type="number" id="goalInput" min="1" max="20" value="4">
+      <span style="font-size:12px;color:var(--text-3);">组</span>
+    </div>
+    <button class="btn primary big-btn" id="checkinBtn" onclick="checkin()" disabled>本组学完即可打卡</button>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="mono">DEUTSCH LERNEN · v0.3 · Lektion 1-14 · 数据待校对</div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 数据（样本）===== */
+
+
+/* ===== 状态 ===== */
+const PERSONEN = ["ich","du","er/sie/es","wir","ihr","sie/Sie"];
+const GROUP = 4;
+let curType = "verb";
+let curSub = "all";
+let curLesson = "all";
+let pool = [];      // 当前词池
+let grpIdx = 0;     // 当前词的全局索引（0 到 pool.length-1）
+let flipped = false;
+let subExpanded = false;  // 名词主题标签是否已展开
+
+/* localStorage 持久化 */
+const store = {
+  get(k, d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
+};
+
+function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+
+/* ===== 渲染 ===== */
+function lessonOptions(){
+  const codes = new Set();
+  ["verb","noun","adj"].forEach(t=>DATA[t].forEach(w=>codes.add(w.lesson)));
+  return ["all", ...codes];
+}
+function renderLessonFilter(){
+  const el = document.getElementById("lessonfilter"); el.innerHTML="";
+  lessonOptions().forEach(o=>{
+    const c=document.createElement("span");
+    c.className="chip"+(curLesson===o?" on":"");
+    c.textContent = o==="all" ? "全部课程" : ("Lektion "+o.slice(1));
+    c.onclick=()=>{ curLesson=o; renderLessonFilter(); buildPool(); renderCard(); renderDots(); };
+    el.appendChild(c);
+  });
+}
+function subOptions(){
+  if(curType==="verb") return ["all","规则动词","不规则动词"];
+  if(curType==="noun") return ["all", ...new Set(DATA.noun.map(w=>w.theme))];
+  return ["all", ...new Set(DATA.adj.map(w=>w.field))];
+}
+function buildPool(){
+  let arr = DATA[curType];
+  if(curLesson!=="all") arr = arr.filter(w=>w.lesson===curLesson);
+  if(curSub!=="all"){
+    if(curType==="verb") arr = arr.filter(w=>w.sub===curSub);
+    else if(curType==="noun") arr = arr.filter(w=>w.theme===curSub);
+    else arr = arr.filter(w=>w.field===curSub);
+  }
+  // 按组切分
+  pool = arr;
+  grpIdx = 0; flipped = false;
+}
+
+function renderSubfilter(){
+  const el = document.getElementById("subfilter"); el.innerHTML="";
+  const opts = subOptions();
+  const chips = opts.map(o=>{
+    const c=document.createElement("span");
+    c.className="chip"+(curSub===o?" on":"");
+    c.textContent = o==="all" ? "全部" : o;
+    c.onclick=()=>{ curSub=o; renderSubfilter(); buildPool(); renderCard(); renderDots(); };
+    el.appendChild(c);
+    return c;
+  });
+  // 名词 / 形容词主题标签太多，默认折叠到两行，其余用"展开"收起
+  if(curType === "noun" || curType === "adj"){
+    const tops = [...new Set(chips.map(c=>c.offsetTop))].sort((a,b)=>a-b);
+    const collapsible = tops.length > 2;
+    const secondTop = collapsible ? tops[1] : null;
+    chips.forEach(c=>{ if(collapsible && c.offsetTop > secondTop) c.dataset.hidden="1"; });
+    if(collapsible){
+      const btn = document.createElement("span");
+      btn.className = "chip expand-btn";
+      const apply = ()=>{
+        chips.forEach(c=>{ if(c.dataset.hidden==="1") c.style.display = subExpanded ? "" : "none"; });
+        btn.textContent = subExpanded ? "收起 ▴" : "展开 ▾";
+      };
+      btn.onclick = ()=>{ subExpanded = !subExpanded; apply(); };
+      el.appendChild(btn);
+      apply();
+    }
+  }
+}
+
+function groupPos(){ return grpIdx % GROUP; }
+function groupNo(){ return Math.floor(grpIdx / GROUP) + 1; }
+function groupStart(){ return Math.floor(grpIdx / GROUP) * GROUP; }
+function groupCount(){ return Math.min(GROUP, pool.length - groupStart()); }
+function groupKey(){
+  const w = pool[groupStart()];
+  return curType + "|" + curLesson + "|" + curSub + "|" + (w ? w.word : groupStart());
+}
+
+function renderDots(){
+  const total = Math.ceil(pool.length/GROUP);
+  const pos = groupPos();
+  document.getElementById("dots").innerHTML = Array.from({length:GROUP},(_,i)=>
+    `<span class="dot ${i<pos?'done':''} ${i===pos?'cur':''}"></span>`).join("");
+  document.getElementById("grpLbl").textContent = `第 ${groupNo()} / ${Math.max(1,total)} 组`;
+  document.getElementById("posLbl").textContent = `${pos+1}/${groupCount()}`;
+  document.getElementById("prevBtn").disabled = grpIdx===0;
+  document.getElementById("prevGrpBtn").disabled = groupNo()<=1;
+  document.getElementById("nextGrpBtn").disabled = groupStart()+GROUP >= pool.length;
+  updateCheckinBtn();
+}
+
+function word(){ return pool[grpIdx]; }
+
+function renderFront(){
+  const w = word(); if(!w) return;
+  const typeLabel = curType==="verb"?"动词":curType==="noun"?"名词":"形容词/副词";
+  const typeCls = curType==="verb"?"b-verb":curType==="noun"?"b-noun":"b-adj";
+  const posTag = curType==="verb" ? (w.type||"") : curType==="noun" ? w.gender : w.pos;
+  document.getElementById("front").innerHTML = `
+    <div class="face-top">
+      <div class="badges">
+        <span class="badge b-${w.level}">${w.level}</span>
+        <span class="badge ${typeCls}">${typeLabel}</span>
+      </div>
+      <span class="pos">${posTag||""}</span>
+    </div>
+    <div class="word">${w.word}<small>${w.meaning}</small></div>
+    <div class="ipa">/${w.ipa}/</div>
+    <div class="hint">点击卡片翻转 · 查看详情</div>`;
+}
+
+function renderBack(){
+  const w = word(); if(!w) return;
+  let html = `<div class="t">${w.word}</div><div class="m-en">${w.meaning} · <span style="color:var(--text-3)">${w.en}</span></div>`;
+  if(curType==="verb"){
+    html += `<div class="kv"><b>变化类型</b>：${w.type}</div>`;
+    html += `<div class="conj">`;
+    if(w.pastFull && w.pastFull.length){
+      // 不规则动词：现在时 + 过去时全人称并排
+      html += `<div class="conj-head"><span>人称</span><span>现在时</span><span>过去时</span></div>`;
+      w.present.forEach((p,i)=>{ html += `<div class="row two"><span class="p">${PERSONEN[i]}</span><span class="w">${p}</span><span class="w2">${w.pastFull[i]}</span></div>`; });
+    } else {
+      // 规则动词：只显示现在时全人称
+      html += `<div style="font-weight:700;margin-bottom:4px;font-size:12px;color:var(--text-3)">现在时变位</div>`;
+      w.present.forEach((p,i)=>{ html += `<div class="row"><span class="p">${PERSONEN[i]}</span><span class="w">${p}</span></div>`; });
+    }
+    html += `</div>`;
+    html += `<div class="kv" style="margin-top:10px"><b>过去式</b>：${w.past||"—"}　<b>完成时</b>：${w.perfect||"—"}　<b>助动词</b>：${w.aux||"—"}</div>`;
+    html += `<div class="kv"><b>搭配</b>：${w.prep}</div>`;
+    if(w.prepEn) html += `<div class="kv" style="color:var(--text-3);margin-top:-4px">　　↳ ${w.prepEn}</div>`;
+  } else if(curType==="noun"){
+    html += `<div class="kv"><b>词性</b>：${w.gender}</div>`;
+    html += `<div class="kv"><b>复数</b>：${w.plural||"—"}</div>`;
+    html += `<div class="kv"><b>搭配</b>：${w.collocation}</div>`;
+  } else {
+    html += `<div class="kv"><b>词类</b>：${w.pos}</div>`;
+    html += `<div class="kv"><b>比较级/最高级</b>：${w.comparison||"—"}</div>`;
+    html += `<div class="kv"><b>典型用法</b>：${w.usage||"—"}</div>`;
+    html += `<div class="kv"><b>反义词</b>：${w.antonym||"—"}</div>`;
+  }
+  if(w.example) html += `<div class="example">📝 ${w.example}<div class="zh">${w.exampleZh||""}</div></div>`;
+  html += `<div class="kv" style="color:var(--text-3);margin-top:8px"><b>备注</b>：${w.note||"—"}</div>`;
+  document.getElementById("back").innerHTML = html;
+}
+
+function renderCard(){
+  if(pool.length===0){ document.getElementById("front").innerHTML='<div class="word" style="font-size:22px">暂无数据</div>'; document.getElementById("back").innerHTML=""; return; }
+  renderFront(); renderBack();
+  document.getElementById("card").classList.remove("flipped");
+  flipped=false;
+}
+
+function getDoneGroups(){
+  const d = todayStr();
+  const rec = store.get("de_checkin", {date:d, today:0, total:0, done:[]});
+  if(rec.date!==d) return [];
+  return rec.done || [];
+}
+function updateCheckinBtn(){
+  const btn = document.getElementById("checkinBtn");
+  if(pool.length===0){ btn.disabled=true; btn.textContent="暂无数据"; return; }
+  const pos = groupPos();
+  const grpCnt = groupCount();
+  const finished = (pos+1) >= grpCnt;  // 已看到本组最后一个词
+  const alreadyDone = getDoneGroups().includes(groupKey());
+  if(alreadyDone){
+    btn.disabled = true;
+    btn.textContent = "✅ 本组已打卡";
+  } else if(finished){
+    btn.disabled = false;
+    btn.textContent = "🎉 本组完成，打卡！";
+  } else {
+    btn.disabled = true;
+    btn.textContent = `本组进度 ${pos+1}/${grpCnt}，学完即可打卡`;
+  }
+}
+
+/* ===== 交互 ===== */
+function flip(){
+  if(pool.length===0) return;
+  const c=document.getElementById("card");
+  flipped=!flipped;
+  c.classList.toggle("flipped", flipped);
+}
+function next(){
+  if(grpIdx >= pool.length-1){ toast("已经是最后一个词了"); return; }
+  grpIdx++;
+  renderCard(); renderDots();
+}
+function prev(){
+  if(grpIdx>0){ grpIdx--; renderCard(); renderDots(); }
+}
+function nextGroup(){
+  const s = groupStart() + GROUP;
+  if(s >= pool.length){ toast("已经是最后一组了"); return; }
+  grpIdx = s;
+  renderCard(); renderDots();
+}
+function prevGroup(){
+  if(groupNo()<=1){ toast("已经是第一组了"); return; }
+  grpIdx = groupStart() - GROUP;
+  renderCard(); renderDots();
+}
+
+function checkin(){
+  const d=todayStr();
+  const rec = store.get("de_checkin", {date:d, today:0, total:0, done:[]});
+  if(rec.date!==d){ rec.date=d; rec.today=0; rec.done=[]; }
+  const key = groupKey();
+  if((rec.done||[]).includes(key)){ toast("这组已经打过卡啦"); return; }
+  rec.done.push(key);
+  rec.today++;
+  rec.total++;
+  store.set("de_checkin", rec);
+  toast("✅ 打卡成功！本组已记录");
+  renderStats();
+  updateCheckinBtn();
+}
+
+function renderStats(){
+  const d=todayStr();
+  const rec = store.get("de_checkin", {date:d, today:0, total:0});
+  if(rec.date!==d){ rec.today=0; }
+  const goal = parseInt(document.getElementById("goalInput").value)||4;
+  document.getElementById("statToday").textContent = rec.today;
+  document.getElementById("statGoal").textContent = goal;
+  document.getElementById("statTotal").textContent = rec.total;
+  document.getElementById("goalLbl").textContent = `今日已打卡 ${rec.today} 组 / 目标 ${goal} 组`;
+}
+
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove("show"), 1800);
+}
+
+function searchJump(){
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  if(!q){ toast("请输入要搜索的词"); return; }
+  const idx = pool.findIndex(w =>
+    (w.word||"").toLowerCase().includes(q) ||
+    (w.meaning||"").includes(q) ||
+    (w.en||"").toLowerCase().includes(q)
+  );
+  if(idx >= 0){
+    grpIdx = idx;
+    renderCard(); renderDots();
+    toast("找到 " + pool[idx].word);
+  } else {
+    toast("当前词池没找到「" + q + "」");
+  }
+}
+
+/* ===== 初始化 ===== */
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.onclick=()=>{
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    curType = tab.dataset.type;
+    curSub = "all";
+    renderSubfilter(); buildPool(); renderCard(); renderDots();
+  };
+});
+document.getElementById("goalInput").onchange=renderStats;
+document.getElementById("cardWrap").addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter") flip(); });
+
+curSub="all";
+renderLessonFilter(); renderSubfilter(); buildPool(); renderCard(); renderDots(); renderStats();
+</script>
+</body>
+</html>
